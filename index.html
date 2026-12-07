@@ -1,0 +1,219 @@
+<title>About:Blank Code Launcher</title> 
+<script src="https://cdn.tailwindcss.com"></script> 
+	<style> @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+    body {
+        background-color: #0f172a;
+        color: #f1f5f9;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .code-editor {
+        font-family: 'JetBrains Mono', monospace;
+        background-color: #1e293b;
+        resize: none;
+        outline: none;
+        border: 1px solid #334155;
+        transition: border-color 0.2s;
+    }
+
+    .code-editor:focus {
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+        transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+        transform: translateY(0);
+    }
+
+    .quick-load-card {
+        background: rgba(30, 41, 59, 0.5);
+        border: 1px solid #334155;
+        transition: all 0.2s;
+        cursor: pointer;
+        width: 100%;
+    }
+
+    .quick-load-card:hover {
+        border-color: #38bdf8;
+        background: rgba(56, 189, 248, 0.1);
+    }
+</style>
+<div class="w-full max-w-4xl bg-slate-800/50 p-8 rounded-2xl border border-slate-700 backdrop-blur-sm shadow-2xl">
+    <header class="mb-8 text-center">
+        <h1 class="text-3xl font-bold text-white mb-2">Geo-Dash Launcher</h1>
+        <p class="text-slate-400 font-medium">Click the box bellow that says web dashers (it auto updates too :) </p>
+    </header>
+
+    **<!-- Auto code load with Fast-Launch Tech part -->**
+    <div class="mb-8">
+        <div class="flex justify-between items-center mb-3">
+            <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider">High Performance Presets</h2>
+            <span class="text-xs text-sky-400 font-mono">Parallel Loading Enabled</span>
+        </div>
+        <div class="grid grid-cols-1 gap-4">
+            <!-- Optimized Web Dashers Card (Direct-to-Blob Launch) -->
+            <button onclick="launchWebDashersOptimized()" class="quick-load-card p-4 rounded-xl flex items-center gap-4 text-left border-sky-500/30">
+                <div class="bg-sky-500/20 p-2.5 rounded-lg text-sky-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                </div>
+                <div>
+                    <div class="font-bold text-white flex items-center gap-2">
+                        Web Dashers
+                        <span class="text-[10px] bg-sky-500/30 text-sky-300 px-1.5 py-0.5 rounded-full uppercase">Instant</span>
+                    </div>
+                    <div class="text-xs text-slate-400">Loads directly on main thread for peak performance</div>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <div class="space-y-6">
+        <div class="flex flex-col md:flex-row gap-4 items-end border-t border-slate-700 pt-6">
+            <div class="flex-1 w-full">
+                <label class="block text-sm font-medium text-slate-300 mb-2 font-mono">Custom Input Editor</label>
+                <select id="modeSelect" class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg p-2.5 focus:ring-sky-500 focus:border-sky-500">
+                    <option value="html">HTML Mode (Complete Document)</option>
+                    <option value="js">JS Mode (Custom Snippet)</option>
+                </select>
+            </div>
+            <div class="flex-none">
+                <button onclick="clearEditor()" class="px-4 py-2.5 text-sm font-medium text-slate-300 hover:text-white transition-colors">
+                    Clear
+                </button>
+            </div>
+        </div>
+
+        <div class="relative">
+            <textarea id="codeInput" 
+                class="code-editor w-full h-48 p-4 rounded-xl text-sky-400"
+                placeholder="Paste custom codes here or run one of our instant presets above..."
+                spellcheck="false"></textarea>
+        </div>
+
+        <div class="flex justify-center pt-2">
+            <button onclick="launchCode()" class="btn-primary px-12 py-4 rounded-full font-bold text-lg shadow-lg">
+                Launch Custom Code
+            </button>
+        </div>
+    </div>
+
+    <!-- Dynamic Status Message Center -->
+    <div id="statusMsg" class="mt-6 text-center text-sm font-medium hidden"></div>
+</div>
+
+<footer class="mt-8 text-slate-500 text-xs text-center space-y-1">
+    <p>Using memory allocation streams (Blobs) for optimal frame rate performance.</p>
+    <p>Ensure popups are enabled so the window can open safely.</p>
+</footer>
+
+<script>
+    const codeInput = document.getElementById('codeInput');
+    const modeSelect = document.getElementById('modeSelect');
+    const statusMsg = document.getElementById('statusMsg');
+
+    function showStatus(text, isError = false) {
+        statusMsg.textContent = text;
+        statusMsg.className = `mt-6 text-center text-sm font-semibold ${isError ? 'text-red-400' : 'text-emerald-400'}`;
+        statusMsg.classList.remove('hidden');
+        setTimeout(() => statusMsg.classList.add('hidden'), 5000);
+    }
+
+    function clearEditor() {
+        codeInput.value = '';
+        codeInput.focus();
+    }
+
+    // --- OPTIMIZED WEB DASHERS DIRECT LAUNCH (makes it load faster :) ---
+    async function launchWebDashersOptimized() {
+        showStatus("Pre-establishing connection to CDN...");
+        
+        try {
+            // Open the tab immediately to prevent browser popup block rules while fetching
+            const win = window.open('about:blank', '_blank');
+            if (!win) {
+                showStatus("Popup blocked! Please allow popups for this site.", true);
+                return;
+            }
+
+            win.document.write(`<h2 style="color:white; font-family:sans-serif; text-align:center; margin-top:20%; background:#111; height:100%; margin:0; padding-top:20vh;">Optimizing game assets, please wait...</h2>`);
+
+            // Parallel fetch of the game document
+            const response = await fetch('https://cdn.jsdelivr.net/gh/web-dashers/web-dashers.github.io@main/index.html');
+            if (!response.ok) throw new Error("Network response was not OK");
+            
+            let html = await response.text();
+
+            // Inject instant DNS prefetch and preconnect tags straight into the head for extreme loading speeds
+            const speedOptimizations = `
+                <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+                <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+                <base href="https://cdn.jsdelivr.net/gh/web-dashers/web-dashers.github.io@main/">
+            `;
+
+            if (html.includes('<head>')) {
+                html = html.replace('<head>', '<head>' + speedOptimizations);
+            } else {
+                html = speedOptimizations + html;
+            }
+
+            // Compile HTML document into a client-side Blob object
+            const blob = new Blob([html], { type: 'text/html' });
+            const blobUrl = URL.createObjectURL(blob);
+
+            // Instantly point the newly opened tab directly to the high performance memory Blob
+            win.location.href = blobUrl;
+            showStatus("Web Dashers launched successfully at maximum performance!");
+
+        } catch (error) {
+            console.error(error);
+            showStatus("Error fetching game data. Please check your connection.", true);
+        }
+    }
+
+    // --- TRADITIONAL CUSTOM LAUNCHER ez ---
+    function launchCode() {
+        const code = codeInput.value.trim();
+        if (!code) {
+            showStatus('Please input your code or choose a fast preset first!', true);
+            return;
+        }
+
+        const win = window.open('about:blank', '_blank');
+        if (!win) {
+            showStatus('Popup blocked!', true);
+            return;
+        }
+
+        if (modeSelect.value === 'html') {
+            win.document.open();
+            win.document.write(code);
+            win.document.close();
+        } else {
+            const script = win.document.createElement('script');
+            script.textContent = code;
+            win.document.body.appendChild(script);
+        }
+        showStatus('Custom code launched successfully!');
+    }
+
+    modeSelect.addEventListener('change', () => {
+        if (codeInput.value.trim() === '') {
+            if (modeSelect.value === 'html') {
+                codeInput.value = '<!DOCTYPE html>\n<html>\n<head>\n  <title>New Page</title>\n</head>\n<body>\n  <h1>Hello World</h1>\n</body>\n</html>';
+            } else {
+                codeInput.value = 'console.log("Hello!");\nalert("Executed!");';
+            }
+        }
+    });
+</script>
+
